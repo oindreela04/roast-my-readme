@@ -53,7 +53,7 @@ Multivariate flag **`result_tone`**:
 
 | | Value | What the visitor sees |
 |---|---|---|
-| **Control** | `fixes_first` | Headline: "11 fixes to reach 100. The top 3 alone get you to 61." Each card is titled with the check name. |
+| **Control** | `control` (checklist) | Headline: "11 fixes to reach 100. The top 3 alone get you to 61." Each card is titled with the check name. |
 | **Treatment** | `roast_first` | Headline: "This isn't a README, it's a cry for help." Each card opens with a roast line, then the check name. |
 
 The roast voice is sarcastic Gen Z ("no demo link is a red flag fr fr 🚩"). The checklist voice is plain English ("Live demo link added: +12 points.").
@@ -160,8 +160,8 @@ The Production experiment collects real visitors from the live app and is still 
 | Development (6,000 simulated visitors, planted +15.8%) | 2,036 / 2,121 | 35.2% → 40.2%, **+14.2%** (95% CI 5.2% to 23.2%) | **> 99%** roast_first | 78.4% → 71.7% 👍 (dips, as planted) | Pipeline validated: Flagsmith recovered the planted effect |
 | Production (real visitors) | collecting | | | | Running |
 
-**What we learned:** …
-**Rollout:** the winning tone was rolled out to 100% from the same `result_tone` flag, with no deploy.
+**What we learned:** the roast moves people to act (+14% fix adoption, about 3× the shares), but it costs some goodwill: the 👍 rate dips because some people dislike being roasted.
+**Next step:** roll out `roast_first` from the same `result_tone` flag (no deploy needed) once the real-visitor experiment agrees, and keep watching the helpfulness guardrail.
 
 ---
 
