@@ -1,6 +1,6 @@
 # 🔥 Roast My README
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Flagsmith](https://img.shields.io/badge/A%2FB%20tested%20with-Flagsmith-e8492b) ![Demo](https://img.shields.io/badge/demo-live-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Flagsmith](https://img.shields.io/badge/A%2FB%20tested%20with-Flagsmith-e8492b) [![Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://roast-my-readme-ashen.vercel.app)
 
 **Is your repo judge-ready? Paste a GitHub repo and get a score plus copy-paste fixes written for your project, in 10 seconds.**
 
@@ -8,7 +8,7 @@ Behind it, a real A/B test run with **Flagsmith Experimentation** asks one quest
 
 > **Does roasting developers get them to fix their README more than a polite checklist does?**
 
-🔗 **Live app:** _add URL_  ·  🎥 **Demo video:** _add URL_  ·  Built for *Toggle Wars: The Flagsmith Experimentation Hackathon*, Track 01 "Test Something Real".
+🔗 **Live app:** https://roast-my-readme-ashen.vercel.app  ·  🎥 **Demo video:** _add URL_  ·  Built for *Toggle Wars: The Flagsmith Experimentation Hackathon*, Track 01 "Test Something Real".
 
 ![Roast My README: roast tone vs checklist tone](docs/screenshot.png)
 
@@ -94,6 +94,18 @@ All Flagsmith code is in [`src/experiment.js`](src/experiment.js). Visitors get 
 - **Stopping rule:** call it when the primary metric's win probability is ≥ 95% **and** the guardrail is not credibly worse, or at the deadline, reporting whatever the data says.
 
 ---
+
+## Live setup
+
+| | |
+|---|---|
+| App | https://roast-my-readme-ashen.vercel.app (Production environment) |
+| Flagsmith project | *Roast My README*, flag `result_tone` (control `control`, variation `roast_first` with key `roast_first`) |
+| Experiments | **Production:** "Roast vs checklist tone (real visitors)". **Development:** "Roast vs checklist tone (simulated traffic)". Both run at 100% rollout, 50/50, with *Fix adoption* as the primary metric. |
+| Warehouse | Flagsmith managed warehouse, connected in both environments |
+| Simulator | `/simulate.html?env=<Development key>` runs the persona simulator in the browser, through the real SDK. It refuses the Production key. |
+
+The current Flagsmith wizard attaches one primary metric per experiment. *Shares*, *Repeat use* and *Helpfulness* exist as metrics, and their events are recorded for every exposure.
 
 ## Simulated traffic, with a planted effect and an A/A check
 
