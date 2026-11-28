@@ -110,8 +110,8 @@ All Flagsmith code is in [`src/experiment.js`](src/experiment.js). Visitors get 
 In local runs of 6,000 visitors, the simulator measures +13% to +19% at ≥ 99.9% win probability. An A/A run (no planted effect) stays inconclusive, as it should.
 
 ```bash
-# Real Flagsmith (use a Staging environment so real visitors stay separate)
-FLAGSMITH_ENV_KEY=<staging key> npm run simulate -- --users 6000 --duration-min 240
+# Real Flagsmith (use the Development environment so real visitors stay separate)
+FLAGSMITH_ENV_KEY=<development key> npm run simulate -- --users 6000 --duration-min 240
 
 npm run simulate -- --aa --users 4000     # A/A: no effect planted
 npm run simulate -- --dry --users 6000    # offline, local bucketing
@@ -119,7 +119,7 @@ npm run simulate -- --dry --users 6000    # offline, local bucketing
 
 Simulated identities are named `sim_<run>_<n>` and carry the traits `simulated=true` and `persona=<name>`.
 
-**Two environments, two stories:** *Staging* runs the simulator and proves the pipeline recovers a known effect. *Production* gets only real visitors from sharing the app. Both results go in the submission.
+**Two environments, two stories:** *Development* runs the simulator and proves the pipeline recovers a known effect. *Production* gets only real visitors from sharing the app. Both results go in the submission.
 
 ---
 
@@ -129,7 +129,7 @@ _Fill in from the Flagsmith experiment results page._
 
 | Environment | Exposures (checklist / roast) | `fix_copied` | Win probability | Guardrail 👍 | Decision |
 |---|---|---|---|---|---|
-| Staging (simulated, planted +15.8%) | | | | | |
+| Development (simulated, planted +15.8%) | | | | | |
 | Production (real visitors) | | | | | |
 
 **What we learned:** …
@@ -155,10 +155,32 @@ npm run dev
 
 **Deploy:** any static host. Build command `npm run build`, output folder `dist`. Set `VITE_FLAGSMITH_ENV_KEY` in the host's environment variables.
 
-### Flagsmith setup
+### Flagsmith setup: one script
+
+[`scripts/setup-flagsmith.sh`](scripts/setup-flagsmith.sh) follows Flagsmith's [Set Up with a Coding Agent](https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent) guide using the Flagsmith CLI v2. It creates the flag (with a **keyed** variation, which exposures require), all four metrics and the experiment, including the guardrail. Re-running it is safe.
+
+```bash
+curl -fsSL https://get.flagsmith.com | sh        # or: npm i -g @flagsmith/cli
+flagsmith login
+flagsmith init --create-project "Roast My README"
+flagsmith environment list                        # note the Production + Development keys
+# In the dashboard: Experiments → connect the Flagsmith managed warehouse (each environment)
+
+./scripts/setup-flagsmith.sh setup   <PRODUCTION_KEY>
+./scripts/setup-flagsmith.sh setup   <DEVELOPMENT_KEY>   # used for simulated traffic
+# deploy the app with VITE_FLAGSMITH_ENV_KEY=<PRODUCTION_KEY>, then:
+./scripts/setup-flagsmith.sh start   <PRODUCTION_KEY>
+./scripts/setup-flagsmith.sh start   <DEVELOPMENT_KEY>
+FLAGSMITH_ENV_KEY=<DEVELOPMENT_KEY> npm run simulate -- --users 6000 --duration-min 240
+./scripts/setup-flagsmith.sh results <PRODUCTION_KEY>    # any time (refresh: once per 5 min)
+```
+
+The flag's control value is `control`, and the app renders the checklist tone for it. The variation value and key are `roast_first`.
+
+### Flagsmith setup: by hand in the dashboard
 
 1. **Warehouse:** connect the Flagsmith managed warehouse (once per environment).
-2. **Flag:** create `result_tone`, enabled. Control value `fixes_first`; add one variation with value `roast_first` and a label.
+2. **Flag:** create `result_tone`, enabled, with control value `control`. Add one variation with value `roast_first` and **key** `roast_first`; a variation without a key records no exposures.
 3. **Metrics:**
    - *Fix adoption*: Occurrence, higher is better, event `fix_copied`.
    - *Shares*: Occurrence, higher is better, event `report_shared`.

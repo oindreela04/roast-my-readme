@@ -28,7 +28,7 @@ function identityResponse(identifier) {
     flags: [{
       feature: { id: 1, name: 'result_tone', type: 'MULTIVARIATE' },
       enabled: true,
-      feature_state_value: variant,
+      feature_state_value: variant === "fixes_first" ? "control" : variant,
       variant,
       metadata: { experiment: { id: 7, name: 'Roast vs checklist tone', in_experiment: true } },
     }],
