@@ -13,7 +13,7 @@ import { writeFileSync } from 'node:fs';
 const PORT = +(process.env.PORT || 8787);
 const LOG = process.env.EVENT_LOG || '/tmp/mock-events.json';
 const events = [];
-const SAMPLE_README = `# my-hackathon-app\n\nThis is my project for the hackathon. It uses React and Node and it is very cool and does many things for users.\n\n## Setup\n\nnpm install then npm start\n`;
+const SAMPLE_README = `# expense-tracker\n\nThis is my project for the hackathon. It uses React and Node and it is very cool and does many things for users.\n\n## Setup\n\nnpm install then npm start\n`;
 
 function bucket(identifier) {
   const h = createHash('md5').update(`result_tone:${identifier}`).digest();
