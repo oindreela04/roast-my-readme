@@ -8,7 +8,7 @@ Behind it, a real A/B test run with **Flagsmith Experimentation** asks one quest
 
 > **Does roasting developers get them to fix their README more than a polite checklist does?**
 
-🔗 **Live app:** https://roast-my-readme-ashen.vercel.app  ·  🎥 **Demo video:** _add URL_  ·  Built for *Toggle Wars: The Flagsmith Experimentation Hackathon*, Track 01 "Test Something Real".
+🔗 **Live app:** https://roast-my-readme-ashen.vercel.app  ·  Built for *Toggle Wars: The Flagsmith Experimentation Hackathon*, Track 01 "Test Something Real".
 
 ![Roast My README: the interactive roast version](docs/interactive-roast.jpg)
 
@@ -153,12 +153,12 @@ Simulated run, as computed by Flagsmith on 28 Nov 2026 (13:52 UTC):
 
 Exposure counts in Flagsmith (2,036 / 2,121) match what the simulator sent exactly. 1,843 visitors bounced before seeing a report and were correctly never enrolled. The measured lift (+14.2%) sits inside its credible interval around the planted +15.8%.
 
-_Production row: fill in from the Production experiment page before submitting._
+The Production experiment collects real visitors from the live app and is still running.
 
 | Environment | Exposures (checklist / roast) | `fix_copied` | Win probability | Guardrail 👍 | Decision |
 |---|---|---|---|---|---|
 | Development (6,000 simulated visitors, planted +15.8%) | 2,036 / 2,121 | 35.2% → 40.2%, **+14.2%** (95% CI 5.2% to 23.2%) | **> 99%** roast_first | 78.4% → 71.7% 👍 (dips, as planted) | Pipeline validated: Flagsmith recovered the planted effect |
-| Production (real visitors) | _fill in_ | | | | |
+| Production (real visitors) | collecting | | | | Running |
 
 **What we learned:** …
 **Rollout:** the winning tone was rolled out to 100% from the same `result_tone` flag, with no deploy.
@@ -245,4 +245,4 @@ PRs welcome, especially new README checks: add one to `src/analyzer.js` with a w
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Demo script and sharing plan: [DEMO.md](DEMO.md).
+MIT. See [LICENSE](LICENSE).
