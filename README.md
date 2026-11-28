@@ -1,0 +1,198 @@
+# 🔥 Roast My README
+
+![License](https://img.shields.io/badge/license-MIT-blue) ![Flagsmith](https://img.shields.io/badge/A%2FB%20tested%20with-Flagsmith-e8492b) ![Demo](https://img.shields.io/badge/demo-live-brightgreen)
+
+**Is your repo judge-ready? Paste a GitHub repo and get a score plus copy-paste fixes written for your project, in 10 seconds.**
+
+Behind it, a real A/B test run with **Flagsmith Experimentation** asks one question:
+
+> **Does roasting developers get them to fix their README more than a polite checklist does?**
+
+🔗 **Live app:** _add URL_  ·  🎥 **Demo video:** _add URL_  ·  Built for *Toggle Wars: The Flagsmith Experimentation Hackathon*, Track 01 "Test Something Real".
+
+![Roast My README: roast tone vs checklist tone](docs/screenshot.png)
+
+---
+
+## The problem
+
+Reviewers (hackathon judges, hiring managers, would-be contributors) decide about a repo in seconds, and most of that decision is the README. Most READMEs are missing the same things: a screenshot, a live demo link, install steps, a license. Roast My README checks 15 things reviewers look for, scores the repo out of 100 by how much each one matters, and writes a ready-to-paste fix for every gap, using your repo's name and URL.
+
+Everything runs in the browser. Public repos are read through the GitHub API; private ones can be pasted in. Nothing is stored.
+
+## Features
+
+- **Judge-Ready Score:** 15 weighted checks (screenshot, live demo, install steps, usage, license and more), scored out of 100
+- **Fixes written for your repo:** every gap comes with a ready-to-paste Markdown section that uses your repo's name and URL
+- **Copy all fixes:** one click, paste into README.md, done
+- **Private repos too:** paste the README text instead; it never leaves the browser
+- **Share your score:** deep links (`?repo=owner/name`) open straight to a report
+
+## Built with
+
+- **Frontend:** vanilla JavaScript + [Vite](https://vitejs.dev), no framework
+- **Feature flags & experimentation:** [Flagsmith](https://flagsmith.com) JS SDK 12.6 (`enableEvents`, `trackExposureEvent`, `trackEvent`) with Flagsmith's managed warehouse and Bayesian results
+- **Data:** GitHub REST API, called from the browser
+- **Simulation:** Node.js + the Flagsmith isomorphic SDK
+
+---
+
+## The experiment
+
+### Hypothesis
+
+> **If we open the report with a playful roast instead of a neutral checklist, the share of visitors who copy at least one fix will rise by at least 15%, because humour holds attention long enough for people to reach the fixes. And it will do this without lowering how helpful people rate the report.**
+
+The guardrail clause matters. A roast could just as easily *sting*: people checking their own project might feel mocked and leave. The experiment has to be able to show that, too.
+
+### Versions behind one flag
+
+Multivariate flag **`result_tone`**:
+
+| | Value | What the visitor sees |
+|---|---|---|
+| **Control** | `fixes_first` | Headline: "11 fixes to reach 100. The top 3 alone get you to 61." Each card is titled with the check name. |
+| **Treatment** | `roast_first` | Headline: "This isn't a README, it's a cry for help." Each card opens with a roast line, then the check name. |
+
+**Everything else is identical:** the score, the checks, their order, the fix snippets and the buttons. Only the tone changes, so any difference comes from the tone.
+
+### Metrics (all real events from the app)
+
+| Role | Metric | Event | Aggregation | Direction |
+|---|---|---|---|---|
+| **Primary** | Fix adoption | `fix_copied` | Occurrence | ↑ Higher is better |
+| Secondary | Shares | `report_shared` | Occurrence | ↑ |
+| Secondary | Repeat use | `repo_analyzed` | Count | ↑ |
+| **Guardrail** | Helpfulness (👍 = 1, 👎 = 0) | `report_rated` | Mean | Must not decrease |
+
+**Why `fix_copied`:** it is the action the tool exists for, and it fires early. Most copies happen within 30 seconds of the report appearing, which suits a 4-day test window.
+
+### Exposure is recorded where the difference is seen
+
+The flag is evaluated on page load *without* recording an exposure (`getAllFlags()`). The exposure is recorded with `trackExposureEvent` **only when a report is rendered**, because that's the first moment the two versions differ. About 30% of visitors leave without checking a repo. They never see either tone, so counting them would only dilute the result.
+
+```js
+// on load: evaluate only
+const flag = flagsmith.getAllFlags().result_tone;
+
+// when the report is on screen: record the exposure (enrolled identities only)
+if (flag?.experiment?.inExperiment) {
+  flagsmith.trackExposureEvent('result_tone', { value: flag.variant });
+}
+
+// conversions
+flagsmith.trackEvent('fix_copied');
+flagsmith.trackEvent('report_rated', { value: 1 });
+```
+
+All Flagsmith code is in [`src/experiment.js`](src/experiment.js). Visitors get a persistent anonymous ID (`anon_<uuid>` in localStorage), so bucketing is stable across reloads.
+
+### Sizing and allocation
+
+- **Allocation:** 100% of traffic, split 50/50. Four days is short, so every visitor counts.
+- **Sample size:** with a ~35% baseline, detecting +20% needs about **760 exposed visitors per version**, and +15% needs about **1,150** (fixed-horizon, α = 0.05, power 0.8). Flagsmith's Bayesian engine reports win probability continuously, but these are the honest targets before calling a result.
+- **Stopping rule:** call it when the primary metric's win probability is ≥ 95% **and** the guardrail is not credibly worse, or at the deadline, reporting whatever the data says.
+
+---
+
+## Simulated traffic, with a planted effect and an A/A check
+
+[`sim/simulate.mjs`](sim/simulate.mjs) sends **real Flagsmith identities** through the same SDK calls as the browser: identify → `getAllFlags` → `trackExposureEvent` when the report is "shown" → `trackEvent`. Flagsmith does the bucketing. Only the behaviour is simulated, using three personas:
+
+| Persona | Share | Copies a fix (checklist → roast) | 👍 rate (checklist → roast) | Story |
+|---|---|---|---|---|
+| Polisher | 40% | 55% → 52% | 85% → 75% | About to submit; wants fixes; tone barely matters |
+| Browser | 45% | 18% → 36% | 70% → 82% | Clicked a link out of curiosity; the roast hooks them |
+| Sensitive | 15% | 40% → 32% | 80% → 45% | Checking their own project; the roast stings |
+
+**Planted truth:** `fix_copied` 36.1% → 41.8% (**+15.8%**), shares 3.3% → 9.2%, and the guardrail 👍 rate **dips** from 78.6% to 72.4%. This is deliberately not a clean win. The result should show the trade-off a real team would face.
+
+In local runs of 6,000 visitors, the simulator measures +13% to +19% at ≥ 99.9% win probability. An A/A run (no planted effect) stays inconclusive, as it should.
+
+```bash
+# Real Flagsmith (use a Staging environment so real visitors stay separate)
+FLAGSMITH_ENV_KEY=<staging key> npm run simulate -- --users 6000 --duration-min 240
+
+npm run simulate -- --aa --users 4000     # A/A: no effect planted
+npm run simulate -- --dry --users 6000    # offline, local bucketing
+```
+
+Simulated identities are named `sim_<run>_<n>` and carry the traits `simulated=true` and `persona=<name>`.
+
+**Two environments, two stories:** *Staging* runs the simulator and proves the pipeline recovers a known effect. *Production* gets only real visitors from sharing the app. Both results go in the submission.
+
+---
+
+## Results
+
+_Fill in from the Flagsmith experiment results page._
+
+| Environment | Exposures (checklist / roast) | `fix_copied` | Win probability | Guardrail 👍 | Decision |
+|---|---|---|---|---|---|
+| Staging (simulated, planted +15.8%) | | | | | |
+| Production (real visitors) | | | | | |
+
+**What we learned:** …
+**Rollout:** the winning tone was rolled out to 100% from the same `result_tone` flag, with no deploy.
+
+---
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env.local   # add your client-side environment key
+npm run dev
+```
+
+| Variable | Purpose |
+|---|---|
+| `VITE_FLAGSMITH_ENV_KEY` | Client-side environment key (required for the experiment) |
+| `VITE_REPO_URL` | Optional "How this works" link in the header |
+| `VITE_FLAGSMITH_API_URL`, `VITE_FLAGSMITH_EVENTS_URL`, `VITE_GITHUB_API` | Optional: self-hosted Flagsmith, or the local mock |
+
+`?preview=roast_first` or `?preview=fixes_first` forces a tone with **tracking off**, for screenshots and demos. `?repo=owner/name` deep-links straight to a report (used by the Share button).
+
+**Deploy:** any static host. Build command `npm run build`, output folder `dist`. Set `VITE_FLAGSMITH_ENV_KEY` in the host's environment variables.
+
+### Flagsmith setup
+
+1. **Warehouse:** connect the Flagsmith managed warehouse (once per environment).
+2. **Flag:** create `result_tone`, enabled. Control value `fixes_first`; add one variation with value `roast_first` and a label.
+3. **Metrics:**
+   - *Fix adoption*: Occurrence, higher is better, event `fix_copied`.
+   - *Shares*: Occurrence, higher is better, event `report_shared`.
+   - *Repeat use*: Count, higher is better, event `repo_analyzed`.
+   - *Helpfulness*: Mean, higher is better, event `report_rated`.
+4. **Experiment:** flag `result_tone`, 100% rollout, 50/50 split. Primary: *Fix adoption* (expected to increase). Guardrail: *Helpfulness* (expected to not decrease). Secondary: *Shares*, *Repeat use*. Paste the hypothesis above, then launch.
+5. Check a repo in a private window, then confirm the exposure appears in the experiment's Exposures panel.
+
+### Local end-to-end test, no Flagsmith account needed
+
+```bash
+node sim/mock-flagsmith.mjs   # mock flags, events and GitHub APIs on :8787
+VITE_FLAGSMITH_ENV_KEY=test VITE_FLAGSMITH_API_URL=http://localhost:8787/api/v1/ \
+VITE_FLAGSMITH_EVENTS_URL=http://localhost:8787/ VITE_GITHUB_API=http://localhost:8787/gh npm run dev
+# every event the SDK sends is written to /tmp/mock-events.json
+```
+
+---
+
+## Project layout
+
+```
+src/experiment.js     all Flagsmith code: identity, flag, deferred exposure, events, flushing
+src/analyzer.js       15 weighted README checks, with roast lines and per-repo fixes
+src/main.js           UI: GitHub fetch, report rendering, copy/share/rate events
+src/style.css
+sim/simulate.mjs      persona-based traffic simulator (live / dry / A/A)
+sim/mock-flagsmith.mjs local mock of the Flagsmith flags + events APIs and the GitHub API
+```
+
+## Contributing
+
+PRs welcome, especially new README checks: add one to `src/analyzer.js` with a weight, a reason, a roast line and a fix. Run `npm run build` before submitting.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Demo script and sharing plan: [DEMO.md](DEMO.md).

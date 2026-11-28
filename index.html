@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roast My README: is your repo judge-ready?</title>
+  <meta name="description" content="Paste a GitHub repo. Get a Judge-Ready Score and copy-paste fixes written for your project. Free, instant, no sign-in." />
+  <meta property="og:title" content="Roast My README" />
+  <meta property="og:description" content="Is your repo judge-ready? Get a score and copy-paste fixes in 10 seconds." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app" class="is-loading">
+    <header class="masthead">
+      <a class="brand" href="/">
+        <span class="flame" aria-hidden="true">🔥</span>
+        <span>Roast&nbsp;My&nbsp;README</span>
+      </a>
+      <a class="gh" id="repo-link" href="#" target="_blank" rel="noopener">How this works ↗</a>
+    </header>
+
+    <section class="hero" id="hero">
+      <h1>Is your README <em>judge&#8209;ready?</em></h1>
+      <p class="sub">Paste a GitHub repo. In 10 seconds you get a score and copy-paste fixes written for your project.</p>
+
+      <form id="repo-form" class="repo-form" autocomplete="off">
+        <div class="input-wrap">
+          <span class="prefix">github.com/</span>
+          <input id="repo-input" name="repo" placeholder="owner/repo" spellcheck="false" aria-label="GitHub repository" />
+        </div>
+        <button class="btn-primary" id="analyze" type="submit">Check it <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <div class="samples">
+        <span>Try:</span>
+        <button type="button" class="chip" data-repo="Flagsmith/flagsmith">Flagsmith/flagsmith</button>
+        <button type="button" class="chip" data-repo="sindresorhus/awesome">sindresorhus/awesome</button>
+        <button type="button" class="chip" data-repo="vercel/next.js">vercel/next.js</button>
+        <button type="button" class="link-btn" id="paste-toggle">or paste README text</button>
+      </div>
+
+      <div class="paste" id="paste" hidden>
+        <textarea id="paste-input" rows="8" placeholder="Paste your README.md here (private repos work too; nothing leaves your browser)"></textarea>
+        <button type="button" class="btn-ghost" id="paste-go">Check pasted README</button>
+      </div>
+    </section>
+
+    <section class="report" id="report" hidden aria-live="polite">
+      <div class="score-card card">
+        <div class="dial" id="dial" style="--p:0">
+          <span class="dial-num" id="score-num">0</span>
+          <span class="dial-of">/100</span>
+        </div>
+        <div class="score-text">
+          <p class="eyebrow" id="score-eyebrow">Judge-Ready Score · <span id="repo-name"></span></p>
+          <h2 id="headline"></h2>
+          <div class="score-actions">
+            <button type="button" class="btn-primary small" id="copy-all">Copy all fixes</button>
+            <button type="button" class="btn-ghost" id="share">Share my score</button>
+            <button type="button" class="link-btn" id="again">Check another repo</button>
+          </div>
+        </div>
+      </div>
+
+      <ol class="fixes" id="fixes"></ol>
+
+      <details class="passed card" id="passed-wrap">
+        <summary><span id="passed-count"></span> checks passed</summary>
+        <ul id="passed"></ul>
+      </details>
+
+      <div class="rate card" id="rate">
+        <span>Was this useful?</span>
+        <button type="button" class="rate-btn" data-rate="1" aria-label="Yes, useful">👍</button>
+        <button type="button" class="rate-btn" data-rate="0" aria-label="Not useful">👎</button>
+        <span class="thanks" id="thanks" hidden>Thanks! That helps us decide.</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p><span class="live-dot" aria-hidden="true"></span>This page is running a live A/B test with <a href="https://www.flagsmith.com/" target="_blank" rel="noopener">Flagsmith Experimentation</a>. Your README never leaves your browser.</p>
+      <p class="preview-note" id="preview-note" hidden>Preview mode: tracking is off.</p>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

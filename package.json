@@ -1,0 +1,19 @@
+{
+  "name": "roast-my-readme",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Is your README judge-ready? A README grader that A/B tests roast vs. checklist tone with Flagsmith Experimentation.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "simulate": "node sim/simulate.mjs"
+  },
+  "dependencies": {
+    "@flagsmith/flagsmith": "^12.6.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
