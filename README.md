@@ -10,7 +10,9 @@ Behind it, a real A/B test run with **Flagsmith Experimentation** asks one quest
 
 🔗 **Live app:** https://roast-my-readme-ashen.vercel.app  ·  🎥 **Demo video:** _add URL_  ·  Built for *Toggle Wars: The Flagsmith Experimentation Hackathon*, Track 01 "Test Something Real".
 
-![Roast My README: roast tone vs checklist tone](docs/screenshot.png)
+![Roast My README: the interactive roast version](docs/interactive-roast.jpg)
+
+![Roast tone vs checklist tone](docs/screenshot.png)
 
 ---
 
