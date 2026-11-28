@@ -54,7 +54,15 @@ Multivariate flag **`result_tone`**:
 | **Control** | `fixes_first` | Headline: "11 fixes to reach 100. The top 3 alone get you to 61." Each card is titled with the check name. |
 | **Treatment** | `roast_first` | Headline: "This isn't a README, it's a cry for help." Each card opens with a roast line, then the check name. |
 
-**Everything else is identical:** the score, the checks, their order, the fix snippets and the buttons. Only the tone changes, so any difference comes from the tone.
+The roast voice is sarcastic Gen Z ("no demo link is a red flag fr fr 🚩"). The checklist voice is plain English ("Live demo link added: +12 points.").
+
+**Everything else is identical:** the score, the checks, their order, the fix snippets, and all the interactive parts:
+- the animated scan
+- the **README builder** (tap + on a fix, and the dial's ghost arc and the sticky bar show your projected score)
+- the live **preview** with Preview / Markdown tabs
+- confetti at 100
+
+Only the voice changes, including the little reaction bubble that answers each tap. Any difference in results comes from tone. All tone-specific text lives in [`src/voice.js`](src/voice.js).
 
 ### Metrics (all real events from the app)
 
