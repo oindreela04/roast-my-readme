@@ -137,12 +137,18 @@ Simulated identities are named `sim_<run>_<n>` and carry the traits `simulated=t
 
 ## Results
 
-_Fill in from the Flagsmith experiment results page._
+Simulated run, as computed by Flagsmith on 28 Nov 2026 (13:52 UTC):
+
+![Flagsmith results for the simulated run](docs/flagsmith-results.jpg)
+
+Exposure counts in Flagsmith (2,036 / 2,121) match what the simulator sent exactly. 1,843 visitors bounced before seeing a report and were correctly never enrolled. The measured lift (+14.2%) sits inside its credible interval around the planted +15.8%.
+
+_Production row: fill in from the Production experiment page before submitting._
 
 | Environment | Exposures (checklist / roast) | `fix_copied` | Win probability | Guardrail 👍 | Decision |
 |---|---|---|---|---|---|
-| Development (simulated, planted +15.8%) | | | | | |
-| Production (real visitors) | | | | | |
+| Development (6,000 simulated visitors, planted +15.8%) | 2,036 / 2,121 | 35.2% → 40.2%, **+14.2%** (95% CI 5.2% to 23.2%) | **> 99%** roast_first | 78.4% → 71.7% 👍 (dips, as planted) | Pipeline validated: Flagsmith recovered the planted effect |
+| Production (real visitors) | _fill in_ | | | | |
 
 **What we learned:** …
 **Rollout:** the winning tone was rolled out to 100% from the same `result_tone` flag, with no deploy.
